@@ -44,6 +44,23 @@ function saveCode(code) {
 }
 const autoDraft = () => ls.get('auto', true);
 
+/* ---------------- brand (each person's logo, from GDI) ---------------- */
+function applyBrand(b) {
+  if (b && typeof b === 'object') ls.set('brand', b); else b = ls.get('brand', null);
+  if (!b) return;
+  const img = $('brandLogo');
+  if (b.logo && img.getAttribute('src') !== b.logo) {
+    img.onload = () => { img.classList.remove('hidden'); $('brandName').classList.add('hidden'); };
+    img.onerror = () => { img.classList.add('hidden'); $('brandName').classList.remove('hidden'); };
+    img.alt = b.name || '';
+    img.src = b.logo;
+  }
+  $('brandName').textContent = b.name || 'Growth Driven Inbox AI';
+  $('brandTagline').textContent = b.tagline || '';
+  $('brandTagline').classList.toggle('hidden', !b.tagline);
+}
+const initials = s => String(s || '?').replace(/[<>"@].*$/, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+
 /* ---------------- talking to GDI ---------------- */
 async function api(action, payload) {
   const code = getCode();
@@ -63,6 +80,7 @@ async function api(action, payload) {
   if (res.status === 401 || (data && data.error === 'bad_code')) throw new Error('Your Email Helper code was not accepted. Check it in ⚙️ Settings.');
   if (!res.ok || !data) throw new Error('Email Helper had a problem (' + res.status + '). Try again in a minute.');
   if (data.ok === false) throw new Error(data.error || 'Something went wrong. Try again.');
+  if (data.brand) applyBrand(data.brand);
   return data;
 }
 
@@ -253,10 +271,12 @@ async function setDone(id, done) {
 function dueLabel(due) {
   if (!due) return '';
   const t = todayISO();
-  const cls = due < t ? 'over' : (due === t ? 'today' : '');
-  const label = due === t ? 'Today' : new Date(due + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-  return `<span class="due ${cls}">${due < t ? 'Overdue · ' : ''}${esc(label)}</span>`;
+  const cls = due < t ? 'red' : (due === t ? 'amber' : 'grey');
+  const label = due === t ? 'Due today' : 'Due ' + new Date(due + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return `<span class="tag ${cls}">${due < t ? 'Overdue · ' : ''}${esc(label)}</span>`;
 }
+
+const TYPE_LABEL = { reply: 'Reply', follow_up: 'Follow-up', quote_request: 'Quote', waiting_on: 'Waiting on', deadline: 'Deadline', meeting: 'Meeting', todo: 'To-do' };
 
 function renderTodos() {
   const badge = $('todoBadge');
@@ -274,10 +294,17 @@ function renderTodos() {
   ];
   const row = (x, done) => {
     const canOpen = !isMobile && inOutlook && x.message_id;
-    const src = x.subject ? `<span class="${canOpen ? 'src' : ''}" ${canOpen ? `data-open="${esc(x.message_id)}"` : ''}>${esc(x.who ? x.who + ': ' : '')}${esc(x.subject)}</span>` : '';
+    const tags = (done ? '' : dueLabel(x.due)) + (x.type ? `<span class="tag">${esc(TYPE_LABEL[x.type] || x.type)}</span>` : '') +
+      (x.who ? `<span class="tag grey">${esc(x.who)}</span>` : '');
     return `<div class="todo ${done ? 'done' : ''}" data-id="${esc(x.id)}">
-      <input type="checkbox" ${done ? 'checked' : ''} aria-label="Done">
-      <div class="body"><div class="task">${esc(x.title)}</div><div class="meta">${done ? '' : dueLabel(x.due)}${src}</div></div></div>`;
+      <div class="task">${esc(x.title)}</div>
+      ${tags ? `<div class="tags">${tags}</div>` : ''}
+      ${x.subject ? `<div class="src">Source: ${esc(x.subject)}</div>` : ''}
+      <div class="row wrap">
+        ${done ? '<button class="btn-soft" data-act="undo">Undo</button>'
+               : '<button class="btn-blue" data-act="done">✓ Confirm completed</button>'}
+        ${canOpen && !done ? `<button class="btn-soft" data-act="open" data-open="${esc(x.message_id)}">Open conversation</button>` : ''}
+      </div></div>`;
   };
   let html = '';
   groups.forEach(([name, test]) => {
@@ -299,39 +326,48 @@ function render() {
 
   const r = result;
   const mode = r ? r.mode : '';
-  $('modeLine').textContent = mode === 'gdi' ? '● Connected to GDI' : (mode === 'basic' ? '● Basic mode' : '');
-  $('modeLine').className = 'conn' + (mode === 'basic' ? ' basic' : '');
+  $('avatar').textContent = initials(current.from_name || current.sender_email);
+  $('heroWho').textContent = current.from_name || current.sender_email || 'Unknown sender';
+  $('heroSubj').textContent = current.subject || '';
+  const cat = r && r.category ? r.category : '';
+  $('heroTag').textContent = cat;
+  $('heroTag').classList.toggle('hidden', !cat);
+  $('modeTag').textContent = mode === 'gdi' ? '● GDI' : (mode === 'basic' ? 'Basic mode' : '');
+  $('modeTag').className = 'tag ' + (mode === 'gdi' ? 'green' : 'amber') + (mode ? '' : ' hidden');
   $('basicNote').classList.toggle('hidden', mode !== 'basic');
 
   const summary = (r && r.summary) || [];
-  $('summaryCard').classList.toggle('hidden', !summary.length);
+  const next = (r && r.next_step) || '';
+  $('summaryCard').classList.toggle('hidden', !summary.length && !next);
   $('summaryList').innerHTML = summary.map(s => '<li>' + esc(s) + '</li>').join('');
+  $('nextWrap').classList.toggle('hidden', !next);
+  $('nextStep').textContent = next;
 
   const contact = (r && r.contact) || [];
   $('contactCard').classList.toggle('hidden', !contact.length);
-  $('contactName').textContent = current.from_name || current.sender_email || 'Sender';
   $('contactList').innerHTML = contact.map(s => '<li>' + esc(s) + '</li>').join('');
 
   renderEmailTasks();
+  $('draftCard').classList.toggle('hidden', !r && busy);
   $('noReplyNote').classList.toggle('hidden', !(r && r.needs_reply === false && r.draft));
   $('draft').value = r && r.draft ? r.draft : '';
   renderChat();
 
-  // iPhone/Android: Outlook doesn't allow opening the reply window from a panel.
-  $('btnReply').classList.toggle('hidden', isMobile);
+  // iPhone/Android: Outlook doesn't let a panel open the reply window, so the main button copies instead.
+  $('btnReplyText').textContent = isMobile ? 'Copy reply' : 'Reply with this';
   $('btnReplyAll').classList.toggle('hidden', isMobile);
-  $('btnCopy').textContent = isMobile ? '📋 Copy reply' : 'Copy';
-  $('btnCopy').classList.toggle('primary', isMobile);
+  $('btnCopy').classList.toggle('hidden', isMobile);
   $('replyHint').textContent = isMobile
-    ? 'Tap Done, then Reply — your reply fills in by itself. If it doesn\'t, tap Copy reply and paste it.'
+    ? "Tap Done, then Reply — your reply fills in by itself. If it doesn't, tap Copy reply and paste it."
     : 'Nothing is sent until you press Send in Outlook.';
 }
 
 function renderEmailTasks() {
   const tasks = (result && result.tasks) || [];
   $('tasksCard').classList.toggle('hidden', !tasks.length);
-  $('emailTasks').innerHTML = tasks.map(t => `<label class="etask ${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
-    <input type="checkbox" ${t.done ? 'checked' : ''}><span>${esc(t.title)} ${t.due && !t.done ? dueLabel(t.due) : ''}</span></label>`).join('');
+  $('emailTasks').innerHTML = tasks.map(t => `<div class="etask ${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
+    <span class="t">${esc(t.title)} ${t.due && !t.done ? dueLabel(t.due) : ''}</span>
+    <button class="btn-soft" data-act="${t.done ? 'undo' : 'done'}">${t.done ? 'Undo' : '✓ Done'}</button></div>`).join('');
 }
 
 function renderChat() {
@@ -353,6 +389,7 @@ function showStatus(text, isError, hideAfter, elId) {
 
 function setLoading(on, text) {
   busy = on;
+  $('draftCard').classList.toggle('hidden', on && !(result && result.draft));
   $('loadingCard').classList.toggle('hidden', !on);
   if (text) $('loadingText').textContent = text;
   ['btnReply', 'btnReplyAll', 'btnRegen', 'btnSend', 'btnCopy'].forEach(id => { $(id).disabled = on; });
@@ -385,7 +422,10 @@ function showView(name) {
 function wireUp() {
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
 
-  $('btnReply').onclick = () => insertReply(false);
+  $('btnReply').onclick = () => {
+    if (isMobile) { copyText($('draft').value); onDraftEdited(); showStatus('Copied. Tap Done, then Reply.', false, 3000); }
+    else insertReply(false);
+  };
   $('btnReplyAll').onclick = () => insertReply(true);
   $('btnCopy').onclick = () => {
     copyText($('draft').value);
@@ -400,8 +440,9 @@ function wireUp() {
   document.querySelectorAll('.chip').forEach(c => { c.onclick = () => chat(c.dataset.act, '', c.textContent); });
   $('draft').addEventListener('input', onDraftEdited);
 
-  $('emailTasks').addEventListener('change', e => {
-    const row = e.target.closest('.etask'); if (row) setDone(row.dataset.id, e.target.checked);
+  $('emailTasks').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]'); const row = e.target.closest('.etask');
+    if (btn && row) setDone(row.dataset.id, btn.dataset.act === 'done');
   });
 
   // To-do tab
@@ -417,8 +458,9 @@ function wireUp() {
   $('newTodo').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnAddTodo').click(); });
   $('todoList').addEventListener('click', e => {
     const row = e.target.closest('.todo'); if (!row) return;
-    if (e.target.matches('input[type=checkbox]')) { setDone(row.dataset.id, e.target.checked); return; }
-    const open = e.target.dataset.open;
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    if (btn.dataset.act === 'done' || btn.dataset.act === 'undo') { btn.disabled = true; setDone(row.dataset.id, btn.dataset.act === 'done'); return; }
+    const open = btn.dataset.open;
     if (open && inOutlook && !isMobile) {
       try {
         const ews = Office.context.mailbox.convertToEwsId(open, Office.MailboxEnums.RestVersion.v2_0);
@@ -466,6 +508,7 @@ function start(info) {
     try { isMobile = /ios|android/i.test(String(Office.context.diagnostics.platform)); } catch (e) { isMobile = false; }
   }
   wireUp();
+  applyBrand(null);
   if (getCode()) loadTodos();
   if (!inOutlook) { startDemo(); return; }
   try {
