@@ -58,6 +58,15 @@ function applyBrand(b) {
   $('brandName').textContent = b.name || 'Growth Driven Inbox AI';
   $('brandTagline').textContent = b.tagline || '';
   $('brandTagline').classList.toggle('hidden', !b.tagline);
+  // Full (custom build) clients get their own colors; Base clients get the Growth Driven look.
+  const root = document.documentElement.style;
+  if (b.primary) {
+    root.setProperty('--primary', b.primary);
+    root.setProperty('--grad', 'linear-gradient(135deg, ' + b.primary + ', ' + (b.primary2 || b.primary) + ')');
+  }
+  if (b.bg) root.setProperty('--bg', b.bg);
+  document.body.classList.toggle('tier-base', b.tier !== 'full');
+  $('poweredBy').classList.toggle('hidden', b.tier !== 'full');
 }
 const initials = s => String(s || '?').replace(/[<"@].*$/, '').replace(/\(.*?\)/g, '').replace(/[^A-Za-z\s'-]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 

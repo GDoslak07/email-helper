@@ -141,3 +141,11 @@ button { font: inherit; cursor: pointer; }
 h3 { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); margin: 4px 0 8px; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 .check input { width: 16px; height: 16px; }
+
+/* Base plan: Growth Driven look (no circuit lines, softer tint) */
+body.tier-base { background-image: linear-gradient(160deg, rgba(61,95,239,.06) 0%, rgba(124,58,237,.03) 45%, rgba(255,255,255,0) 70%); }
+body.tier-base .circuit, body.tier-base .tagline { display: none; }
+body.tier-base .brandbar img { height: 34px; }
+body.tier-base .ai-card { background: #f3f5ff; border-left-color: rgba(61,95,239,.18); }
+body.tier-base .tag { color: var(--primary); background: #eef1fe; border-color: #dbe2fd; }
+body.tier-base .chip { border-color: var(--primary); color: var(--primary); background: rgba(61,95,239,.08); }
