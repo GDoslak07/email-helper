@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Email Helper - Outlook add-in manifest.
-  BEFORE INSTALLING: replace every "https://gdoslak07.github.io/email-helper" below with the web address
-  where you uploaded these files (see README.md, step 2).
+  Email Helper - Outlook add-in manifest (Mac, Windows, web and iPhone).
+  Install this file in Outlook (see README.md). The panel loads from
+  https://gdoslak07.github.io/email-helper and talks to GDI through n8n.
 -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -10,14 +10,17 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>afa536b0-a895-4f77-8849-1bc44e32eb81</Id>
-  <Version>1.0.0.0</Version>
-  <ProviderName>Family</ProviderName>
+  <Version>2.0.0.0</Version>
+  <ProviderName>Growth Driven</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Email Helper"/>
-  <Description DefaultValue="Drafts replies, keeps a to-do list and remembers your contacts. Never sends anything on its own."/>
+  <Description DefaultValue="Your GDI assistant inside Outlook: suggested replies, contact notes and your to-do list. Never sends anything on its own."/>
   <IconUrl DefaultValue="https://gdoslak07.github.io/email-helper/assets/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://gdoslak07.github.io/email-helper/assets/icon-128.png"/>
   <SupportUrl DefaultValue="https://gdoslak07.github.io/email-helper/"/>
+  <AppDomains>
+    <AppDomain>https://graydoslak.app.n8n.cloud</AppDomain>
+  </AppDomains>
   <Hosts>
     <Host Name="Mailbox"/>
   </Hosts>
@@ -34,10 +37,11 @@
       </DesktopSettings>
     </Form>
   </FormSettings>
-  <!-- ReadItem = can only read the email that is open. It cannot send, delete or browse the mailbox. -->
-  <Permissions>ReadItem</Permissions>
+  <!-- ReadWriteItem lets the iPhone auto-fill put the reply into a reply he started. It can't send, delete or move email. -->
+  <Permissions>ReadWriteItem</Permissions>
   <Rule xsi:type="RuleCollection" Mode="Or">
     <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
   </Rule>
   <DisableEntityHighlighting>false</DisableEntityHighlighting>
 
@@ -93,7 +97,6 @@
       </bt:LongStrings>
     </Resources>
 
-    <!-- v1.1 adds pinning, so the panel stays open as you click from email to email -->
     <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
       <Requirements>
         <bt:Sets DefaultMinVersion="1.5">
@@ -102,6 +105,12 @@
       </Requirements>
       <Hosts>
         <Host xsi:type="MailHost">
+          <!-- Page that holds the iPhone auto-fill (event-based activation). -->
+          <Runtimes>
+            <Runtime resid="WebViewRuntime.Url"/>
+          </Runtimes>
+
+          <!-- Mac, Windows and the web: toolbar button that opens the side panel. -->
           <DesktopFormFactor>
             <ExtensionPoint xsi:type="MessageReadCommandSurface">
               <OfficeTab id="TabDefault">
@@ -127,6 +136,38 @@
               </OfficeTab>
             </ExtensionPoint>
           </DesktopFormFactor>
+
+          <!-- iPhone / Android: "Email Helper" in the ⋯ menu, plus auto-fill when a reply is started. -->
+          <MobileFormFactor>
+            <ExtensionPoint xsi:type="MobileMessageReadCommandSurface">
+              <Group id="ehMobileGroup">
+                <Label resid="Group.Label"/>
+                <Control xsi:type="MobileButton" id="ehMobileOpenPane">
+                  <Label resid="Button.Label"/>
+                  <Icon xsi:type="bt:MobileIconList">
+                    <bt:Image size="25" scale="1" resid="M25x1"/>
+                    <bt:Image size="25" scale="2" resid="M25x2"/>
+                    <bt:Image size="25" scale="3" resid="M25x3"/>
+                    <bt:Image size="32" scale="1" resid="M32x1"/>
+                    <bt:Image size="32" scale="2" resid="M32x2"/>
+                    <bt:Image size="32" scale="3" resid="M32x3"/>
+                    <bt:Image size="48" scale="1" resid="M48x1"/>
+                    <bt:Image size="48" scale="2" resid="M48x2"/>
+                    <bt:Image size="48" scale="3" resid="M48x3"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </ExtensionPoint>
+            <ExtensionPoint xsi:type="LaunchEvent">
+              <LaunchEvents>
+                <LaunchEvent Type="OnNewMessageCompose" FunctionName="onNewMessageComposeHandler"/>
+              </LaunchEvents>
+              <SourceLocation resid="WebViewRuntime.Url"/>
+            </ExtensionPoint>
+          </MobileFormFactor>
         </Host>
       </Hosts>
       <Resources>
@@ -134,9 +175,19 @@
           <bt:Image id="Icon.16" DefaultValue="https://gdoslak07.github.io/email-helper/assets/icon-16.png"/>
           <bt:Image id="Icon.32" DefaultValue="https://gdoslak07.github.io/email-helper/assets/icon-32.png"/>
           <bt:Image id="Icon.80" DefaultValue="https://gdoslak07.github.io/email-helper/assets/icon-80.png"/>
+          <bt:Image id="M25x1" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m25x1.png"/>
+          <bt:Image id="M25x2" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m25x2.png"/>
+          <bt:Image id="M25x3" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m25x3.png"/>
+          <bt:Image id="M32x1" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m32x1.png"/>
+          <bt:Image id="M32x2" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m32x2.png"/>
+          <bt:Image id="M32x3" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m32x3.png"/>
+          <bt:Image id="M48x1" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m48x1.png"/>
+          <bt:Image id="M48x2" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m48x2.png"/>
+          <bt:Image id="M48x3" DefaultValue="https://gdoslak07.github.io/email-helper/assets/m48x3.png"/>
         </bt:Images>
         <bt:Urls>
           <bt:Url id="Taskpane.Url" DefaultValue="https://gdoslak07.github.io/email-helper/taskpane.html"/>
+          <bt:Url id="WebViewRuntime.Url" DefaultValue="https://gdoslak07.github.io/email-helper/commands.html"/>
         </bt:Urls>
         <bt:ShortStrings>
           <bt:String id="Group.Label" DefaultValue="Email Helper"/>

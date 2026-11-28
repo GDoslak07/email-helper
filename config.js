@@ -1,4 +1,5 @@
-// Address of the n8n webhook that talks to the AI. Set once by whoever runs the server.
+// Where the Email Helper talks to GDI (the n8n workflow "GDI — Outlook panel").
 window.EH_CONFIG = {
-  server: 'PASTE-N8N-WEBHOOK-URL-HERE'
+  server: 'https://graydoslak.app.n8n.cloud/webhook/outlook-panel',
+  version: '2.0.0'
 };
