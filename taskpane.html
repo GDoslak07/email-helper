@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Email Helper</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <nav class="tabs">
+    <button class="tab active" data-view="reply">✉️ Reply</button>
+    <button class="tab" data-view="todo">✅ To-do <span id="todoBadge" class="badge hidden">0</span></button>
+    <button class="tab" data-view="settings">⚙️ Settings</button>
+  </nav>
+
+  <!-- ============ REPLY ============ -->
+  <section id="view-reply" class="view">
+    <div id="noKey" class="notice hidden">
+      First time? Open <b>⚙️ Settings</b> and type in the access code you were given. Then click any email.
+    </div>
+    <div id="demoNote" class="notice hidden">
+      Preview mode: this page isn't running inside Outlook, so it shows a sample email.
+    </div>
+    <div id="noEmail" class="empty hidden">Click an email to get started.</div>
+
+    <div id="emailArea" class="hidden">
+      <div class="card">
+        <div id="emSubject" class="subject"></div>
+        <div id="emFrom" class="muted"></div>
+        <div id="emSummary" class="summary hidden"></div>
+      </div>
+
+      <details id="contactBox" class="card">
+        <summary>👤 About <span id="contactName"></span></summary>
+        <label class="small" for="contactNotes">Notes about this person (used when writing replies)</label>
+        <textarea id="contactNotes" rows="4" placeholder="e.g. My accountant. Prefers short emails. Call him Bob."></textarea>
+        <div id="contactHistory" class="history"></div>
+      </details>
+
+      <label for="draft" class="label">Suggested reply <span class="small muted">(you can type in here too)</span></label>
+      <textarea id="draft" rows="11" placeholder="The suggested reply will appear here…"></textarea>
+
+      <div class="row wrap">
+        <button id="btnReply" class="primary">Reply with this</button>
+        <button id="btnReplyAll">Reply all</button>
+        <button id="btnCopy">Copy</button>
+        <button id="btnRegen" title="Write a fresh draft">↻ New draft</button>
+      </div>
+      <div class="small muted">Nothing is sent until you press Send in Outlook.</div>
+
+      <div class="chat-title">💬 Ask for changes</div>
+      <div class="chips">
+        <button class="chip">Make it shorter</button>
+        <button class="chip">More friendly</button>
+        <button class="chip">More formal</button>
+        <button class="chip">Say yes</button>
+        <button class="chip">Politely say no</button>
+        <button class="chip">What do they want from me?</button>
+      </div>
+      <div id="chatLog" class="chatlog"></div>
+      <div class="chatbox">
+        <textarea id="chatInput" rows="2" placeholder="e.g. &quot;Tell him I can do Tuesday after 2&quot;"></textarea>
+        <button id="btnSend" class="primary">Send</button>
+      </div>
+    </div>
+
+    <div id="status" class="status hidden"></div>
+  </section>
+
+  <!-- ============ TO-DO ============ -->
+  <section id="view-todo" class="view hidden">
+    <div class="row">
+      <input id="newTodo" type="text" placeholder="Add a task…">
+      <input id="newDue" type="date" title="Due date (optional)">
+      <button id="btnAddTodo" class="primary">Add</button>
+    </div>
+    <div class="small muted">Tasks from emails are added automatically as you read them.</div>
+    <div id="todoList"></div>
+    <button id="btnClearDone" class="link">Remove finished tasks</button>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="view-settings" class="view hidden">
+    <h3>Connection</h3>
+    <label for="setKey">Access code</label>
+    <input id="setKey" type="password" placeholder="The code you were given" autocomplete="off">
+    <div class="small muted">Saved only on this computer.</div>
+
+    <label for="setModel">AI model</label>
+    <select id="setModel">
+      <option value="claude-sonnet-5-5">Claude Sonnet (recommended)</option>
+      <option value="claude-haiku-5-5">Claude Haiku (cheapest, fastest)</option>
+    </select>
+
+    <label class="check"><input id="setAuto" type="checkbox"> Write a reply automatically when I open an email</label>
+
+    <h3>About you</h3>
+    <label for="setName">Your name</label>
+    <input id="setName" type="text" placeholder="e.g. Mike Kahale">
+    <label for="setRole">What you do</label>
+    <input id="setRole" type="text" placeholder="e.g. Owner of Kahale Plumbing in Honolulu">
+    <label for="setStyle">How you like to write</label>
+    <textarea id="setStyle" rows="3" placeholder="e.g. Short and friendly. Start with 'Hi [name],'. No exclamation marks."></textarea>
+    <label for="setSig">Signature</label>
+    <textarea id="setSig" rows="3" placeholder="e.g. Thanks,&#10;Mike&#10;(808) 555-0100"></textarea>
+    <label for="setKnow">Things it should know (prices, hours, policies, family, etc.)</label>
+    <textarea id="setKnow" rows="6" placeholder="e.g. Service call is $95. Closed Sundays. Not taking new jobs until January. Wife is Leilani."></textarea>
+
+    <div class="small muted saved" id="savedNote">Saved ✓</div>
+
+    <h3>Backup</h3>
+    <div class="row wrap">
+      <button id="btnExport">Show backup</button>
+      <button id="btnImport">Restore from backup</button>
+    </div>
+    <textarea id="backupBox" rows="5" class="hidden" placeholder="Paste a backup here, then press Restore again."></textarea>
+
+    <h3>Privacy</h3>
+    <p class="small muted">
+      When it writes a reply, the open email is sent through the family's Email Helper server
+      to Anthropic's AI to read. Emails are not saved there. Your notes,
+      contacts and to-do list are kept only on this computer. The helper can only read the
+      email that is open. It can't send, delete or move email, and it can't look through the
+      rest of your mailbox.
+    </p>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="taskpane.js"></script>
+</body>
+</html>
