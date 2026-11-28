@@ -1,60 +1,65 @@
-# Email Helper: an AI side panel for Outlook
+# Email Helper for Outlook: install guide
 
-A panel on the right side of Outlook. Each time you click an email, it:
+Your GDI assistant, right inside Outlook. Click an email, and Email Helper shows:
+- what the sender wants
+- what GDI knows about them
+- any to-dos from the email
+- a reply written in your style
 
-- **Writes a suggested reply** in your voice, using your notes and what it knows about the sender
-- **Adds any tasks to a to-do list** (with due dates), linked back to the email
-- **Remembers each contact**: notes about them and a short history of past emails
-- **Lets you chat to change the reply** ("make it shorter", "tell him Tuesday works") or ask questions about the email
+Type changes like "make it shorter" and it rewrites the reply. The **To-do** tab is your GDI Action Center.
 
-**Safe by design**
-- It **never sends anything**. "Reply with this" opens Outlook's normal reply window, and you press Send yourself.
-- It can **only read the one email that's open**. It can't delete, move or send email, or look through your mailbox.
-- Your notes, contacts and to-dos stay **on your computer**. The open email goes through the family server to Anthropic's AI so a reply can be written, and it isn't saved on the server.
+It never sends anything by itself. You always press **Send**.
 
 ---
 
-## Install it (5 minutes)
+## What you need
+- **This file:** `manifest.xml`
+- **Your Email Helper code**, which you get from Gray. It looks like `tom-xxxxxxxxxxxx`.
+- **Outlook with your work (Microsoft 365) or Outlook.com email.**
 
-You need two things from whoever set this up: the **`manifest.xml` file** and the **access code**.
+## Install (about 5 minutes, once)
 
-1. **Add it to Outlook**
-   - **New Outlook, Outlook on the web, or Outlook.com:** go to **https://aka.ms/olksideload**.
-     Click **My add-ins**, scroll down to **Custom Addins**, then click **+ Add a custom add-in → Add from File…** and choose `manifest.xml`.
-   - **Classic Outlook for Windows:** go to **Home → Get Add-ins** (or **File → Manage Add-ins**), then **My add-ins → + Add a custom add-in → Add from file**.
-   - **Outlook for Mac:** go to **Get Add-ins → My add-ins → Add a custom add-in → Add from file**.
-2. **Open it.** Click any email, then click **Email Helper**. It's on the ribbon, or under the **Apps** / **…** menu above the email.
-3. **Pin it.** Click the **📌 pin** at the top of the panel so it stays open as you move between emails.
-4. **Set it up.** In **⚙️ Settings**, type the **access code**. Then fill in **Your name**, **What you do**,
-   **How you like to write**, **Signature** and **Things it should know**. The more you put in, the better the replies get. Everything saves automatically.
+1. On the Mac, open **https://aka.ms/olksideload** in Safari or Chrome. Sign in with your **work email** if it asks.
+2. After a few seconds, a box called **Add-Ins for Outlook** opens. Click **My add-ins** on the left.
+3. Scroll to the bottom to **Custom Addins**. Click **+ Add a custom add-in → Add from File…**
+4. Choose `manifest.xml`, click **Install**, and accept the warning. (The warning is normal for add-ins that aren't from Microsoft's store.)
+5. Quit Outlook and open it again. It can take a few minutes, sometimes longer, to show up.
 
-> Using a **work** email? Your company's IT may block custom add-ins. Personal Outlook.com and
-> Microsoft 365 Family/Personal accounts work fine.
+> **If step 3 says custom add-ins aren't allowed:** TechDriven's Microsoft 365 is blocking them. Someone with admin
+> access can allow it in the Microsoft 365 admin center (Settings → Integrated apps), or install this file for you
+> from there.
 
-## Using it
-- **Click an email.** A draft reply, a one-line summary and any tasks appear.
-- **Reply with this** / **Reply all** opens the reply window with the text filled in. Check it, then press Send.
-- **Chat box:** type changes in plain English, or tap a quick button.
+## First use on the Mac
+1. Click any email.
+2. Click **Email Helper** in the toolbar above the email. If you don't see it, click **•••** or the **Apps** button.
+3. In the panel, open **⚙️ Settings**, type your code and click **Save**. You only do this once. Your iPhone picks it up automatically.
+4. Go back to **✉️ Reply**. The reply is written for you.
+5. Click **Reply with this**. Outlook's reply window opens with the text already in it. Check it, then press **Send**.
+
+> On the Mac, click the Email Helper button once for each email you want help with.
+
+## On the iPhone
+It turns on by itself on the iPhone after you install it on the Mac. Updating the Outlook app helps.
+1. Open an email, tap **⋯**, and choose **Email Helper**.
+2. Look over the reply. Type changes in the box at the bottom if you want.
+3. Tap **Done**, then tap **Reply**. **The reply fills in by itself.**
+4. If it doesn't fill in, open Email Helper again, tap **📋 Copy reply**, then **Reply** → hold in the message area → **Paste**.
+
+> The auto-fill only uses a reply you looked at in the last 2 hours, so an old one never shows up by surprise.
+> On iPhone, the auto-filled reply goes where your phone's email signature normally goes.
+
+## Good to know
 - **Anything in [square brackets]** is something the AI couldn't know, like a time or a price. Fill it in before you send.
-- **👤 About [person]:** notes here are used every time that person writes to you.
-- **✅ To-do:** tick tasks off, or click a task's email link to jump back to the original email.
-- **Settings → Show backup** copies your notes, contacts and to-dos. Do this now and then.
+- **"Basic mode"** shows up for emails GDI doesn't have, like your iCloud email. The reply is written from that email alone.
+- **✅ To-do:** tick a task to finish it. It's the same list as the GDI Action Center everywhere.
+- **↻ New draft** writes a fresh reply if you don't like the first one.
 
-## Troubleshooting
-| Problem | Fix |
-|---|---|
-| "Access code was not accepted" | Re-type the code in Settings. Ask the person who runs it if it changed. |
-| "Could not reach the server" | Check your internet connection. If it keeps happening, tell the person who runs it. |
-| Panel closes when switching emails | Click the 📌 pin at the top of the panel. |
-| Can't find the button | In new Outlook it's under the **Apps** icon or the **…** menu on an open email. |
-
----
-
-## For the person running it (n8n)
-- The panel's files are hosted at **https://gdoslak07.github.io/email-helper** (GitHub repo `GDoslak07/email-helper`).
-- AI requests go to the n8n workflow **"Email Helper (Outlook side panel)"**. Its address is set in `config.js`.
-- The Anthropic API key is stored as an **Anthropic credential in n8n**, never in the add-in.
-- **To change the access code:** open the workflow, edit the **Access code OK?** node, then save. Everyone then has to type the new code.
-- **Costs** go on your Anthropic account, roughly a cent per email. Set a monthly limit at console.anthropic.com → Billing.
-- Only the Sonnet and Haiku models are allowed, and replies are capped in length, so the server can't be used for big jobs.
-- Successful runs aren't saved in n8n's history, so nobody's emails sit on the server.
+## For Gray: running it
+- Panel files: **https://gdoslak07.github.io/email-helper** (GitHub repo `GDoslak07/email-helper`). Changes go live a few
+  minutes after pushing. Bump the `?v=` numbers in `taskpane.html` / `commands.html` so Outlook picks them up.
+- Server: n8n workflow **"GDI — Outlook panel"** (`/webhook/outlook-panel`). It only accepts requests from the GitHub site.
+- **Add a person:** in that workflow, open the **"Who is this?"** step and add a line with their code, name,
+  `organization_id` and `mailbox_id`, then save and publish. Give them the code and `manifest.xml`.
+- **Turn someone off:** delete their line in "Who is this?" and publish.
+- Replies come from GDI's own **generate-ai-reply** and **rewrite-email-draft** workflows, so changes to GDI's writing
+  rules show up in the panel automatically.
