@@ -59,7 +59,7 @@ function applyBrand(b) {
   $('brandTagline').textContent = b.tagline || '';
   $('brandTagline').classList.toggle('hidden', !b.tagline);
 }
-const initials = s => String(s || '?').replace(/[<>"@].*$/, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+const initials = s => String(s || '?').replace(/[<"@].*$/, '').replace(/\(.*?\)/g, '').replace(/[^A-Za-z\s'-]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 
 /* ---------------- talking to GDI ---------------- */
 async function api(action, payload) {
@@ -343,7 +343,8 @@ function render() {
   $('nextWrap').classList.toggle('hidden', !next);
   $('nextStep').textContent = next;
 
-  const contact = (r && r.contact) || [];
+  // Drop heading lines like "ABOUT THE RECIPIENT (x@y.com):" that GDI uses for the AI.
+  const contact = ((r && r.contact) || []).filter(l => !/:\s*$/.test(l) && l !== l.toUpperCase());
   $('contactCard').classList.toggle('hidden', !contact.length);
   $('contactList').innerHTML = contact.map(s => '<li>' + esc(s) + '</li>').join('');
 
